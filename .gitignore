@@ -1,0 +1,8 @@
+# Construct workflow artifacts
+.construct/
+blueprint/
+blueprint-repository/
+phases/
+
+# Construct-specific Cursor rules/files
+.cursor/
