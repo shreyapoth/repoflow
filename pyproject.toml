@@ -5,10 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "repoflow"
 version = "0.1.0"
-description = "Local, offline analysis of Python projects: call/decorator graph as nested JSON."
+description = "Local, offline analysis of Python projects: call graph as nested JSON."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
+
+[project.scripts]
+repoflow = "repoflow.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]

@@ -1,0 +1,58 @@
+{
+  "schema_version": "1",
+  "project_root": "/tmp/sample",
+  "entry": {
+    "name": "sample_pkg.linear.step_a",
+    "node_id": "node:entry",
+    "ambiguous_matches": []
+  },
+  "depth_limit": 2,
+  "nodes": {
+    "node:entry": {
+      "kind": "function",
+      "qualname": "sample_pkg.linear.step_a",
+      "file": "/tmp/sample/sample_pkg/linear.py",
+      "lineno": 1,
+      "end_lineno": 2,
+      "source": "def step_a():\n    step_b()"
+    },
+    "node:b": {
+      "kind": "function",
+      "qualname": "sample_pkg.linear.step_b",
+      "file": "/tmp/sample/sample_pkg/linear.py",
+      "lineno": 5,
+      "end_lineno": 6,
+      "source": "def step_b():\n    step_c()"
+    },
+    "node:c": {
+      "kind": "function",
+      "qualname": "sample_pkg.linear.step_c",
+      "file": "/tmp/sample/sample_pkg/linear.py",
+      "lineno": 9,
+      "end_lineno": 10,
+      "source": "def step_c():\n    return 1"
+    }
+  },
+  "edges": [
+    {
+      "id": "edge:1",
+      "kind": "call",
+      "from": "node:entry",
+      "to": "node:b",
+      "resolution": "project",
+      "lineno": 2
+    },
+    {
+      "id": "edge:2",
+      "kind": "call",
+      "from": "node:b",
+      "to": "node:c",
+      "resolution": "project",
+      "lineno": 6
+    }
+  ],
+  "diagnostics": {
+    "syntax_errors": [],
+    "external_calls": []
+  }
+}

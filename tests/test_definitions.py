@@ -25,7 +25,7 @@ class TestDefinitions(unittest.TestCase):
             path.write_text(source, encoding="utf-8")
             tree = ast.parse(source, filename=str(path))
 
-            index = build_definition_index({path: tree}, sources={path: source})
+            index = build_definition_index({path: tree}, project_root=root, sources={path: source})
             nodes = list(index.values())
             kinds = {node.kind for node in nodes}
             qualnames = {node.qualname for node in nodes}
@@ -44,8 +44,8 @@ class TestDefinitions(unittest.TestCase):
             source = "def f():\n    return 1\n"
             tree = ast.parse(source, filename=str(path))
 
-            first = build_definition_index({path: tree}, sources={path: source})
-            second = build_definition_index({path: tree}, sources={path: source})
+            first = build_definition_index({path: tree}, project_root=root, sources={path: source})
+            second = build_definition_index({path: tree}, project_root=root, sources={path: source})
 
             self.assertEqual(set(first.keys()), set(second.keys()))
             self.assertEqual(
@@ -60,7 +60,7 @@ class TestDefinitions(unittest.TestCase):
             source = "def f():\n    return 1\n"
             tree = ast.parse(source, filename=str(path))
 
-            index = build_definition_index({path: tree}, sources=None)
+            index = build_definition_index({path: tree}, project_root=root, sources=None)
             function_nodes = [n for n in index.values() if n.kind == "function"]
 
             self.assertTrue(function_nodes)

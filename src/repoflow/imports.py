@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +30,20 @@ def _module_name_for_path(path: Path, *, project_root: Path) -> str:
 
 def _project_modules(paths: list[Path], *, project_root: Path) -> set[str]:
     return {_module_name_for_path(path, project_root=project_root) for path in paths}
+
+
+def infer_project_roots(paths: Iterable[Path], *, project_root: Path) -> set[str]:
+    """
+    Top-level namespace segments under ``project_root`` for :class:`~repoflow.resolver.Resolver`.
+
+    Example: ``sample_pkg/mod.py`` → ``sample_pkg``.
+    """
+    root = project_root.resolve()
+    tops: set[str] = set()
+    for path in paths:
+        mn = _module_name_for_path(path, project_root=root)
+        tops.add(mn.split(".", maxsplit=1)[0])
+    return tops
 
 
 def _resolve_relative_base(module_name: str, import_node: ast.ImportFrom) -> str | None:
