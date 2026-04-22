@@ -1,6 +1,5 @@
 # Construct workflow artifacts
 .construct/
-blueprint/
 blueprint-repository/
 phases/
 
