@@ -56,6 +56,30 @@ class TestImports(unittest.TestCase):
             self.assertFalse(binding.is_project)
             self.assertIsNone(binding.resolved_module)
 
+    def test_src_layout_normalizes_module_names(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            pkg = root / "src" / "pkg"
+            pkg.mkdir(parents=True)
+            (pkg / "__init__.py").write_text("", encoding="utf-8")
+            (pkg / "a.py").write_text(
+                "from pkg.b import foo\n"
+                "def run():\n"
+                "    return foo()\n",
+                encoding="utf-8",
+            )
+            (pkg / "b.py").write_text("def foo():\n    return 1\n", encoding="utf-8")
+
+            trees = {
+                path: ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+                for path in [pkg / "__init__.py", pkg / "a.py", pkg / "b.py"]
+            }
+            index = build_import_index(trees, project_root=root)
+            a_imports = index["pkg.a"]
+
+            self.assertTrue(a_imports["foo"].is_project)
+            self.assertEqual(a_imports["foo"].resolved_module, "pkg.b")
+
 
 if __name__ == "__main__":
     unittest.main()

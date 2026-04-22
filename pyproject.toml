@@ -12,6 +12,7 @@ dependencies = []
 
 [project.scripts]
 repoflow = "repoflow.cli:main"
+repoflow-serve = "repoflow.api_server:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]

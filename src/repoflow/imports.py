@@ -22,6 +22,9 @@ class ImportBinding:
 def _module_name_for_path(path: Path, *, project_root: Path) -> str:
     rel = path.resolve().relative_to(project_root.resolve())
     parts = list(rel.parts)
+    if len(parts) > 1 and parts[0] == "src":
+        # Treat ``src/`` as a packaging source root so module names match imports.
+        parts = parts[1:]
     if parts[-1] == "__init__.py":
         return ".".join(parts[:-1])
     parts[-1] = Path(parts[-1]).stem
@@ -63,6 +66,7 @@ def _resolve_relative_base(module_name: str, import_node: ast.ImportFrom) -> str
     return ".".join(base_parts) if base_parts else None
 
 
+
 def build_import_index(
     trees: dict[Path, ast.AST], *, project_root: Path
 ) -> dict[str, dict[str, ImportBinding]]:
@@ -75,6 +79,8 @@ def build_import_index(
         
     known_modules = _project_modules(list(trees.keys()), project_root=project_root)
     index: dict[str, dict[str, ImportBinding]] = {}
+
+
 
     for path in sorted(trees.keys()):
         module_name = modules_by_path[path]
@@ -98,6 +104,7 @@ def build_import_index(
                 for alias in node.names:
                     binding = alias.asname or alias.name
                     resolved_module = None
+                    # Checks if the import is a symbol import (e.g. function, class, etc.) or a module import (e.g. file, package, etc.)
                     if base:
                         candidate_symbol_module = f"{base}.{alias.name}"
                         if candidate_symbol_module in known_modules:

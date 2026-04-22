@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from repoflow.definitions import DefinitionNode, build_definition_index
+from repoflow.definitions import DefinitionNode, build_definition_tables
 
 
 class TestDefinitions(unittest.TestCase):
@@ -25,7 +25,7 @@ class TestDefinitions(unittest.TestCase):
             path.write_text(source, encoding="utf-8")
             tree = ast.parse(source, filename=str(path))
 
-            index = build_definition_index({path: tree}, project_root=root, sources={path: source})
+            index, _ = build_definition_tables({path: tree}, project_root=root, sources={path: source})
             nodes = list(index.values())
             kinds = {node.kind for node in nodes}
             qualnames = {node.qualname for node in nodes}
@@ -37,6 +37,23 @@ class TestDefinitions(unittest.TestCase):
             self.assertIn("sample.outer.inner", qualnames)
             self.assertTrue(any(q.startswith("sample.outer.<lambda") for q in qualnames))
 
+    def test_module_qualname_is_not_duplicated(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            src = root / "src" / "pkg"
+            src.mkdir(parents=True)
+            path = src / "mod.py"
+            path.write_text("def f():\n    return 1\n", encoding="utf-8")
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            index, _ = build_definition_tables({path: tree}, project_root=root, sources={path: path.read_text(encoding="utf-8")})
+            modules = [n for n in index.values() if n.kind == "module"]
+            self.assertEqual(len(modules), 1)
+            self.assertEqual(modules[0].qualname, "pkg.mod")
+            self.assertEqual(
+                [n.qualname for n in index.values() if n.kind == "function"],
+                ["pkg.mod.f"],
+            )
+
     def test_node_ids_are_stable_for_same_input(self) -> None:
         with TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
@@ -44,8 +61,8 @@ class TestDefinitions(unittest.TestCase):
             source = "def f():\n    return 1\n"
             tree = ast.parse(source, filename=str(path))
 
-            first = build_definition_index({path: tree}, project_root=root, sources={path: source})
-            second = build_definition_index({path: tree}, project_root=root, sources={path: source})
+            first, _ = build_definition_tables({path: tree}, project_root=root, sources={path: source})
+            second, _ = build_definition_tables({path: tree}, project_root=root, sources={path: source})
 
             self.assertEqual(set(first.keys()), set(second.keys()))
             self.assertEqual(
@@ -60,7 +77,7 @@ class TestDefinitions(unittest.TestCase):
             source = "def f():\n    return 1\n"
             tree = ast.parse(source, filename=str(path))
 
-            index = build_definition_index({path: tree}, project_root=root, sources=None)
+            index, _ = build_definition_tables({path: tree}, project_root=root, sources=None)
             function_nodes = [n for n in index.values() if n.kind == "function"]
 
             self.assertTrue(function_nodes)

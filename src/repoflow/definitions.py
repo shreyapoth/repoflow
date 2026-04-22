@@ -74,8 +74,13 @@ class _DefinitionCollector(ast.NodeVisitor):
         self.scope.pop()
 
     def _append_node(self, *, kind: str, name: str, node: ast.AST) -> None:
-        prefix = [self.module_name, *self.scope]
-        qualname = ".".join([*prefix, name])
+        # Module node: qualname is the module path only (e.g. ``repoflow.cli``). Using the same
+        # join rule as other kinds would duplicate the segment (``repoflow.cli.repoflow.cli``).
+        if kind == "module":
+            qualname = self.module_name
+        else:
+            prefix = [self.module_name, *self.scope]
+            qualname = ".".join([*prefix, name])
         lineno = int(getattr(node, "lineno", 1))
         col = int(getattr(node, "col_offset", 0))
         end_lineno = getattr(node, "end_lineno", None)
@@ -106,33 +111,23 @@ def build_definition_tables(
     project_root: Path,
     sources: dict[Path, str] | None = None,
 ) -> tuple[dict[str, DefinitionNode], dict[Path, dict[int, str]]]:
-    """Build definition nodes plus a per-file map from AST node id() -> node_id."""
+
+    """
+    Build definition nodes plus a per-file map from AST node id() -> node_id.
+    """
     definitions: dict[str, DefinitionNode] = {}
     ast_maps: dict[Path, dict[int, str]] = {}
     source_map = sources or {}
     project_root = project_root.resolve()
 
     for path in sorted(trees.keys()):
-        visitor = _DefinitionCollector(
+        collector = _DefinitionCollector(
             path=path, project_root=project_root, source_text=source_map.get(path)
         )
-        nodes = visitor.index(trees[path])
-        ast_maps[path] = visitor.ast_node_ids
+        nodes = collector.index(trees[path])
+        ast_maps[path] = collector.ast_node_ids
 
         for node in nodes:
             definitions[node.node_id] = node
 
     return definitions, ast_maps
-
-
-def build_definition_index(
-    trees: dict[Path, ast.AST],
-    *,
-    project_root: Path,
-    sources: dict[Path, str] | None = None,
-) -> dict[str, DefinitionNode]:
-    """Build a stable node-id keyed index for definitions in parsed trees."""
-    definitions, _ast_maps = build_definition_tables(
-        trees, project_root=project_root, sources=sources
-    )
-    return definitions

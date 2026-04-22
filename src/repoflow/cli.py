@@ -12,6 +12,7 @@ from repoflow.analyze import AnalysisOutputs, run_full_analysis, validate_graph_
 from repoflow.entry import resolve_entry
 from repoflow.graph import GraphBuilder
 from repoflow.json_render import dumps_pretty, render_analysis_document
+from repoflow.service import build_file_call_graph
 from repoflow.subgraph import extract_subgraph_bfs
 
 
@@ -107,17 +108,27 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="Project directory to analyze (only files under this path are read).",
     )
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
         "--function",
-        "--name",
         dest="function",
-        required=True,
+        default=None,
         metavar="QUALNAME",
         help=(
             "Exact definition qualname to start from (functions and lambdas only), "
             "e.g. ``sample_pkg.linear.step_a``. If multiple definitions share this qualname, "
             "the tool exits with code "
             f"{EXIT_AMBIGUOUS_ENTRY} and lists ``file:lineno`` in ``entry.ambiguous_matches``."
+        ),
+    )
+    mode.add_argument(
+        "--file-graph",
+        dest="file_graph",
+        default=None,
+        metavar="FILE",
+        help=(
+            "Emit a file-scoped call adjacency document (functions + internal/inbound/outbound edges). "
+            "Path should be relative to --root."
         ),
     )
     parser.add_argument(
@@ -144,17 +155,20 @@ def main(argv: list[str] | None = None) -> int:
 
     root: Path = ns.root
     try:
-        analysis = run_full_analysis(root)
+        if ns.file_graph is not None:
+            doc = build_file_call_graph(root, ns.file_graph)
+            code = EXIT_OK
+        else:
+            analysis = run_full_analysis(root)
+            doc, code = _build_document(
+                analysis,
+                project_root=root,
+                function_name=ns.function,
+                depth_limit=ns.depth,
+            )
     except (OSError, NotADirectoryError) as err:
         print(f"repoflow: {err}", file=sys.stderr)
         return EXIT_RUN_ERROR
-
-    doc, code = _build_document(
-        analysis,
-        project_root=root,
-        function_name=ns.function,
-        depth_limit=ns.depth,
-    )
 
     if "schema_version" in doc:
         text = dumps_pretty(doc)
