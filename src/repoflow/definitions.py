@@ -4,26 +4,34 @@ from __future__ import annotations
 
 import ast
 import hashlib
-from dataclasses import dataclass
 from pathlib import Path
 
 from repoflow.imports import _module_name_for_path
 
 
-@dataclass(frozen=True)
 class DefinitionNode:
     """A callable/type definition captured from project source."""
 
-    node_id: str
-    kind: str
-    qualname: str
-    file: str
-    lineno: int
-    end_lineno: int | None
-    source: str
+    def __init__(
+        self,
+        node_id: str,
+        kind: str,
+        qualname: str,
+        file: str,
+        lineno: int,
+        end_lineno: int | None,
+        source: str,
+    ) -> None:
+        self.node_id = node_id
+        self.kind = kind
+        self.qualname = qualname
+        self.file = file
+        self.lineno = lineno
+        self.end_lineno = end_lineno
+        self.source = source
 
 
-def _make_node_id(*, kind: str, file: str, qualname: str, lineno: int, col: int) -> str:
+def _make_node_id(kind: str, file: str, qualname: str, lineno: int, col: int) -> str:
     raw = f"{kind}|{file}|{qualname}|{lineno}|{col}"
     digest = hashlib.sha1(raw.encode("utf-8")).hexdigest()
     return f"node:{digest[:16]}"
@@ -32,7 +40,7 @@ def _make_node_id(*, kind: str, file: str, qualname: str, lineno: int, col: int)
 class _DefinitionCollector(ast.NodeVisitor):
     """Walk one module AST and collect ``DefinitionNode`` records (+ AST id → node_id map)."""
 
-    def __init__(self, *, path: Path, project_root: Path, source_text: str | None) -> None:
+    def __init__(self, path: Path, project_root: Path, source_text: str | None) -> None:
         self.path = path
         self.file = str(path)
         self.source_text = source_text
@@ -73,14 +81,13 @@ class _DefinitionCollector(ast.NodeVisitor):
         self.generic_visit(node)
         self.scope.pop()
 
-    def _append_node(self, *, kind: str, name: str, node: ast.AST) -> None:
-        # Module node: qualname is the module path only (e.g. ``repoflow.cli``). Using the same
-        # join rule as other kinds would duplicate the segment (``repoflow.cli.repoflow.cli``).
+    def _append_node(self, kind: str, name: str, node: ast.AST) -> None:
         if kind == "module":
             qualname = self.module_name
         else:
             prefix = [self.module_name, *self.scope]
             qualname = ".".join([*prefix, name])
+
         lineno = int(getattr(node, "lineno", 1))
         col = int(getattr(node, "col_offset", 0))
         end_lineno = getattr(node, "end_lineno", None)
@@ -107,7 +114,6 @@ class _DefinitionCollector(ast.NodeVisitor):
 
 def build_definition_tables(
     trees: dict[Path, ast.AST],
-    *,
     project_root: Path,
     sources: dict[Path, str] | None = None,
 ) -> tuple[dict[str, DefinitionNode], dict[Path, dict[int, str]]]:

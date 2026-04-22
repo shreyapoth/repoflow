@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 import ast
-from dataclasses import dataclass
 from pathlib import Path
 
 
-@dataclass(frozen=True)
 class SyntaxErrorDiagnostic:
     """Syntax error captured for a single file."""
 
-    path: str
-    message: str
+    def __init__(self, path: str, message: str) -> None:
+        self.path = path
+        self.message = message
 
 
 def parse_python_files(paths: list[Path]) -> tuple[dict[Path, ast.AST], list[SyntaxErrorDiagnostic]]:

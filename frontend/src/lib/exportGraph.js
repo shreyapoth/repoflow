@@ -67,8 +67,8 @@ function wrapText(text, limit) {
 }
 
 function getNodeBox(node) {
-  const width = Number(node?.style?.width ?? 240);
-  const height = Number(node?.style?.height ?? 116);
+  const width = Number(node?.style?.width ?? 268);
+  const height = Number(node?.style?.height ?? 124);
   const x = Number(node?.position?.x ?? 0);
   const y = Number(node?.position?.y ?? 0);
 

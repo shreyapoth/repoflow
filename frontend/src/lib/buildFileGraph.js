@@ -1,5 +1,5 @@
 /**
- * Layout `file_graph_v1` JSON into React Flow nodes/edges (same merge rules as project_api/static/app.js).
+ * Layout `file_graph_v1` JSON into React Flow nodes/edges.
  */
 
 function basenamePath(p) {
@@ -116,9 +116,9 @@ function slugify(value) {
 }
 
 const ROLE_META = {
-  function: { label: "function", glyph: "●", width: 240, height: 116 },
-  root: { label: "root", glyph: "◉", width: 248, height: 120 },
-  external: { label: "external", glyph: "↗", width: 220, height: 108 },
+  function: { label: "function", glyph: "●", width: 268, height: 124 },
+  root: { label: "root", glyph: "◉", width: 276, height: 128 },
+  external: { label: "external", glyph: "↗", width: 252, height: 116 },
 };
 
 /**
@@ -233,8 +233,11 @@ export function buildFileGraph(doc, options = {}) {
   }
 
   const MARGIN = 80;
-  const fileGap = Math.max(210, maxFileW + 56);
-  const extGap = Math.max(150, maxExtW + 44);
+  /** layoutRow() spreads centers across `width`; stride must be ≥ card width or nodes overlap. */
+  const GAP_PAD = 36;
+  const fileCardW = Math.max(ROLE_META.root.width, ROLE_META.function.width);
+  const fileGap = Math.max(fileCardW + GAP_PAD, maxFileW + 56);
+  const extGap = Math.max(ROLE_META.external.width + GAP_PAD, maxExtW + 44);
   const rowTopY = 92;
   const rowMainY = 268;
   const rowSingleY = 140;

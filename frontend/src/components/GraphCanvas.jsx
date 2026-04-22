@@ -203,8 +203,8 @@ export function GraphCanvas({ nodes, edges, selectedNodeId, onNodeSelect, onNode
     }
 
     const position = runtimeNode.positionAbsolute ?? runtimeNode.position ?? { x: 0, y: 0 };
-    const width = runtimeNode.width ?? runtimeNode.measured?.width ?? runtimeNode.style?.width ?? 240;
-    const height = runtimeNode.height ?? runtimeNode.measured?.height ?? runtimeNode.style?.height ?? 116;
+    const width = runtimeNode.width ?? runtimeNode.measured?.width ?? runtimeNode.style?.width ?? 268;
+    const height = runtimeNode.height ?? runtimeNode.measured?.height ?? runtimeNode.style?.height ?? 124;
     const centerX = position.x + width / 2;
     const centerY = position.y + height / 2;
     const zoom = runtimeNode.data?.role === "root" ? 1.05 : runtimeNode.data?.childCount >= 4 ? 1.2 : 1.28;

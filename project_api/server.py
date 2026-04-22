@@ -3,8 +3,10 @@ HTTP API for project-root–scoped analysis with **cached** full analysis.
 
 - Does not modify ``repoflow`` package files.
 - Run from repo root: ``PYTHONPATH=src python -m project_api.server``
+- Serves JSON only; use the Vite app under ``frontend/`` for the browser UI.
 
 Endpoints (GET, JSON):
+  ``/`` — service metadata and endpoint list
   ``/health`` — ``{ok: true}``
   ``/files?root=/abs/path`` — list ``*.py`` paths relative to root
   ``/file-graph?root=/abs/path&file=repoflow/cli.py`` — ``file_graph_v1`` (uses cache)
@@ -15,9 +17,8 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from http import HTTPStatus
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -46,14 +47,7 @@ def _require_file(query: dict[str, list[str]]) -> str:
     return vals[0].strip()
 
 
-class _Handler(SimpleHTTPRequestHandler):
-    def __init__(self, *args: object, **kwargs: object) -> None:
-        super().__init__(
-            *args,
-            directory=str(Path(__file__).resolve().parent / "static"),
-            **kwargs,
-        )
-
+class _Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         query = parse_qs(parsed.query)
@@ -93,7 +87,17 @@ class _Handler(SimpleHTTPRequestHandler):
                 self._json(HTTPStatus.BAD_REQUEST, {"error": str(e)})
             return
 
-        return super().do_GET()
+        if parsed.path == "/":
+            self._json(
+                HTTPStatus.OK,
+                {
+                    "service": "project_api",
+                    "endpoints": ["/health", "/files", "/file-graph", "/invalidate"],
+                },
+            )
+            return
+
+        self._json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A003
         return
@@ -113,14 +117,14 @@ class _Handler(SimpleHTTPRequestHandler):
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Cached project graph API + static UI")
+    parser = argparse.ArgumentParser(description="Cached project graph JSON API")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8788)
     ns = parser.parse_args(argv)
 
     server = ThreadingHTTPServer((ns.host, ns.port), _Handler)
     print(f"project_api listening on http://{ns.host}:{ns.port}")
-    print("  Open / for minimal UI. API: /files /file-graph /invalidate")
+    print("  API: /health /files /file-graph /invalidate  (GET / for endpoint list)")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

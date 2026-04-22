@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import ast
 import hashlib
-from dataclasses import dataclass
 from pathlib import Path
 
 from repoflow.definitions import DefinitionNode, build_definition_tables
@@ -12,33 +11,41 @@ from repoflow.imports import ImportBinding, _module_name_for_path, build_import_
 from repoflow.resolver import Resolver
 
 
-@dataclass(frozen=True)
 class ExternalCallDiagnostic:
     """Diagnostic for calls that rely on imports we cannot map into the project graph."""
 
-    context: str
-    detail: str
+    def __init__(self, context: str, detail: str) -> None:
+        self.context = context
+        self.detail = detail
 
 
-@dataclass(frozen=True)
 class CallEdge:
     """A directed call edge between two graph nodes (or a synthetic external target)."""
 
-    edge_id: str
-    kind: str  # "call"
-    from_node_id: str
-    to: str
-    resolution: str
-    lineno: int | None
+    def __init__(
+        self,
+        edge_id: str,
+        kind: str,
+        from_node_id: str,
+        to: str,
+        resolution: str,
+        lineno: int | None,
+    ) -> None:
+        self.edge_id = edge_id
+        self.kind = kind  # "call"
+        self.from_node_id = from_node_id
+        self.to = to
+        self.resolution = resolution
+        self.lineno = lineno
 
 
-def _edge_id(*, from_node_id: str, to: str, lineno: int | None) -> str:
+def _edge_id(from_node_id: str, to: str, lineno: int | None) -> str:
     raw = f"call|{from_node_id}|{to}|{lineno}"
     digest = hashlib.sha1(raw.encode("utf-8")).hexdigest()
     return f"edge:{digest[:16]}"
 
 
-def _synthetic_to(*, resolution: str, ref: str) -> str:
+def _synthetic_to(resolution: str, ref: str) -> str:
     return f"{resolution}:{ref}"
 
 
@@ -47,7 +54,6 @@ class _CallEdgeCollector(ast.NodeVisitor):
 
     def __init__(
         self,
-        *,
         module_name: str,
         module_id: str,
         ast_map: dict[int, str],
@@ -115,7 +121,7 @@ class _CallEdgeCollector(ast.NodeVisitor):
         elif isinstance(callee, ast.Attribute) and isinstance(callee.value, ast.Name):
             self._record_attribute_call(callee.value.id, callee.attr, lineno=lineno)
 
-    def _record_name_call(self, name: str, *, lineno: int | None) -> None:
+    def _record_name_call(self, name: str, lineno: int | None) -> None:
         binding = self._imports.get(name)
 
         if binding is not None and binding.is_project and binding.resolved_module is not None:
@@ -193,7 +199,7 @@ class _CallEdgeCollector(ast.NodeVisitor):
             )
         )
 
-    def _record_attribute_call(self, receiver: str, attr: str, *, lineno: int | None) -> None:
+    def _record_attribute_call(self, receiver: str, attr: str, lineno: int | None) -> None:
         binding = self._imports.get(receiver)
         if binding is not None and binding.is_project and binding.resolved_module is not None:
             target_qual = f"{binding.resolved_module}.{attr}"
@@ -237,7 +243,6 @@ class _CallEdgeCollector(ast.NodeVisitor):
 
 def extract_call_edges(
     trees: dict[Path, ast.AST],
-    *,
     project_root: Path,
     resolver: Resolver,
     sources: dict[Path, str] | None = None,

@@ -4,25 +4,23 @@ from __future__ import annotations
 
 import builtins
 import sys
-from dataclasses import dataclass, field
 
 
-Resolution = str  # project | stdlib | builtin | external
+Resolution = str  
 
 
-@dataclass(frozen=True)
 class Resolver:
     """Classify symbol/module references without parsing outside project roots."""
 
-    project_roots: set[str]
-    stdlib_modules: set[str] = field(default_factory=set)
-    builtin_names: set[str] = field(default_factory=set)
-
-    def __post_init__(self) -> None:
-        if not self.stdlib_modules:
-            object.__setattr__(self, "stdlib_modules", self._default_stdlib_modules())
-        if not self.builtin_names:
-            object.__setattr__(self, "builtin_names", set(dir(builtins)))
+    def __init__(
+        self,
+        project_roots: set[str],
+        stdlib_modules: set[str] | None = None,
+        builtin_names: set[str] | None = None,
+    ) -> None:
+        self.project_roots = project_roots
+        self.stdlib_modules = stdlib_modules or self._default_stdlib_modules()
+        self.builtin_names = builtin_names or set(dir(builtins))
 
     def classify(self, name_or_ref: str) -> Resolution:
         """Return one of: project, stdlib, builtin, external."""
@@ -48,6 +46,5 @@ class Resolver:
     @staticmethod
     def _default_stdlib_modules() -> set[str]:
         names = set(getattr(sys, "stdlib_module_names", set()))
-        # A tiny fallback set for environments where stdlib list is incomplete.
         names.update({"ast", "collections", "json", "os", "pathlib", "re", "sys", "typing"})
         return names

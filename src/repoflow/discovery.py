@@ -36,8 +36,7 @@ def _skip_dir(dirname: str) -> bool:
 
 def iter_python_files(root: str | os.PathLike[str]) -> Iterator[Path]:
     """
-    Yield paths to ``*.py`` files under ``root`` only.
-
+    Iterate over all Python files under a given root directory.
     """
     root_path = Path(root).resolve()
     if not root_path.is_dir():
@@ -45,7 +44,6 @@ def iter_python_files(root: str | os.PathLike[str]) -> Iterator[Path]:
         raise NotADirectoryError(msg)
 
     for dirpath, dirnames, filenames in os.walk(root_path, topdown=True, followlinks=False):
-        # Prune before descending — mutate dirnames in-place for os.walk
         dirnames[:] = [d for d in sorted(dirnames) if not _skip_dir(d)]
         for name in sorted(filenames):
             if not name.endswith(".py"):
@@ -54,7 +52,6 @@ def iter_python_files(root: str | os.PathLike[str]) -> Iterator[Path]:
             resolved = file_path.resolve()
             if not resolved.is_file():
                 continue
-            # Defensive: ensure we never yield outside ``root_path`` (e.g. odd symlinks)
             try:
                 resolved.relative_to(root_path)
             except ValueError:

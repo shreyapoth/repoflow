@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
 
 from repoflow.definitions import DefinitionNode
 from repoflow.edges_calls import CallEdge
@@ -17,13 +16,18 @@ def is_synthetic_target(to_ref: str) -> bool:
     return prefix in frozenset({"stdlib", "builtin", "external"})
 
 
-@dataclass(frozen=True)
 class CallGraph:
     """Directed graph: definition nodes plus call edges and per-node outgoing lists."""
 
-    nodes: dict[str, DefinitionNode]
-    edges: tuple[CallEdge, ...]
-    outgoing: dict[str, tuple[CallEdge, ...]]
+    def __init__(
+        self,
+        nodes: dict[str, DefinitionNode],
+        edges: tuple[CallEdge, ...],
+        outgoing: dict[str, tuple[CallEdge, ...]],
+    ) -> None:
+        self.nodes = nodes
+        self.edges = edges
+        self.outgoing = outgoing
 
     def validate_references(self) -> list[str]:
         """

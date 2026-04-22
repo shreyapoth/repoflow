@@ -4,38 +4,51 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterable
-from dataclasses import dataclass
 from pathlib import Path
 
 
-@dataclass(frozen=True)
 class ImportBinding:
     """Represents a single imported name within a module."""
 
-    binding: str
-    kind: str  # "import" | "from"
-    raw: str
-    resolved_module: str | None
-    is_project: bool
+    def __init__(
+        self,
+        binding: str,
+        kind: str,
+        raw: str,
+        resolved_module: str | None,
+        is_project: bool,
+    ) -> None:
+        self.binding = binding
+        self.kind = kind  
+        self.raw = raw
+        self.resolved_module = resolved_module
+        self.is_project = is_project
 
 
-def _module_name_for_path(path: Path, *, project_root: Path) -> str:
+def _module_name_for_path(path: Path, project_root: Path) -> str:
     rel = path.resolve().relative_to(project_root.resolve())
     parts = list(rel.parts)
-    if len(parts) > 1 and parts[0] == "src":
-        # Treat ``src/`` as a packaging source root so module names match imports.
+
+    if parts and parts[0] == "src":
         parts = parts[1:]
-    if parts[-1] == "__init__.py":
-        return ".".join(parts[:-1])
-    parts[-1] = Path(parts[-1]).stem
+
+    filename = parts[-1]
+    if filename == "__init__.py":
+        parts = parts[:-1]
+    else:
+        parts[-1] = Path(filename).stem
+
     return ".".join(parts)
 
 
-def _project_modules(paths: list[Path], *, project_root: Path) -> set[str]:
-    return {_module_name_for_path(path, project_root=project_root) for path in paths}
+def get_project_module_names(paths: list[Path], project_root: Path) -> set[str]:
+    modules = set()
+    for path in paths:
+        modules.add(_module_name_for_path(path, project_root))
+    return modules
 
 
-def infer_project_roots(paths: Iterable[Path], *, project_root: Path) -> set[str]:
+def infer_project_roots(paths: Iterable[Path], project_root: Path) -> set[str]:
     """
     Top-level namespace segments under ``project_root`` for :class:`~repoflow.resolver.Resolver`.
 
@@ -50,26 +63,27 @@ def infer_project_roots(paths: Iterable[Path], *, project_root: Path) -> set[str
 
 
 def _resolve_relative_base(module_name: str, import_node: ast.ImportFrom) -> str | None:
-    current_parts = module_name.split(".")
-    current_package = current_parts if module_name.endswith("__init__") else current_parts[:-1]
+    parts = module_name.split(".")
+    package = parts if module_name.endswith("__init__") else parts[:-1]
+    level = import_node.level
 
-    if import_node.level < 0:
+    if level < 0:
         return None
 
-    up_count = max(import_node.level - 1, 0)
-    if up_count > len(current_package):
-        return None
+    up_count = max(level - 1, 0)
+    if up_count > len(package):
+        return None 
 
-    base_parts = current_package[: len(current_package) - up_count]
+    base_parts = package[: len(package) - up_count]
+
     if import_node.module:
-        base_parts = [*base_parts, *import_node.module.split(".")]
+        base_parts += import_node.module.split(".")
+
     return ".".join(base_parts) if base_parts else None
 
 
 
-def build_import_index(
-    trees: dict[Path, ast.AST], *, project_root: Path
-) -> dict[str, dict[str, ImportBinding]]:
+def build_import_index( trees: dict[Path, ast.AST], project_root: Path ) -> dict[str, dict[str, ImportBinding]]:
     """Build a per-module import binding map with project-local resolution."""
     project_root = project_root.resolve()
 
@@ -77,7 +91,7 @@ def build_import_index(
     for path in trees.keys():
         modules_by_path[path] = _module_name_for_path(path, project_root=project_root)
         
-    known_modules = _project_modules(list(trees.keys()), project_root=project_root)
+    known_modules = get_project_module_names(list(trees.keys()), project_root=project_root)
     index: dict[str, dict[str, ImportBinding]] = {}
 
 
