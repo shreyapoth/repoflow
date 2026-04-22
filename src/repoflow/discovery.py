@@ -38,11 +38,6 @@ def iter_python_files(root: str | os.PathLike[str]) -> Iterator[Path]:
     """
     Yield paths to ``*.py`` files under ``root`` only.
 
-    - Walks the filesystem starting at ``root``; does not follow any path outside
-      the resolved root (each yielded path satisfies ``path.is_relative_to(root)``).
-    - Skips common non-source directories (``__pycache__``, ``.venv``, ``.git``, etc.).
-    - Yields :class:`pathlib.Path` objects with resolved absolute paths, sorted for
-      stable ordering.
     """
     root_path = Path(root).resolve()
     if not root_path.is_dir():

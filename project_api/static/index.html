@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Repoflow — project graph (cached API)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #121418;
+        color: #e8eaed;
+      }
+      body {
+        max-width: 52rem;
+        margin: 1.5rem auto;
+        padding: 0 1rem;
+      }
+      label {
+        display: block;
+        margin-top: 0.75rem;
+        font-size: 0.85rem;
+        opacity: 0.9;
+      }
+      input,
+      select,
+      button {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 0.25rem;
+        padding: 0.5rem 0.6rem;
+        border-radius: 6px;
+        border: 1px solid #3a3f4a;
+        background: #1e222a;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        margin-top: 1rem;
+        background: #2b5cff;
+        border-color: #2b5cff;
+        font-weight: 600;
+      }
+      button.secondary {
+        background: transparent;
+        border-color: #5c6370;
+      }
+      pre {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: #0c0e12;
+        border-radius: 8px;
+        overflow: auto;
+        max-height: 50vh;
+        font-size: 0.8rem;
+        border: 1px solid #2a2f38;
+      }
+      .hint {
+        font-size: 0.8rem;
+        opacity: 0.75;
+        margin-top: 0.35rem;
+      }
+      .row {
+        display: grid;
+        gap: 0.75rem;
+      }
+      @media (min-width: 640px) {
+        .row.two {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      #graphWrap {
+        margin-top: 1.25rem;
+        padding: 1rem;
+        background: #0c0e12;
+        border-radius: 8px;
+        border: 1px solid #2a2f38;
+        overflow: auto;
+      }
+      #graphWrap h2 {
+        margin: 0 0 0.75rem;
+        font-size: 1rem;
+      }
+      #graphSvg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+      .graph-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
+      }
+      .graph-tools label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin: 0;
+      }
+      details.raw-json {
+        margin-top: 1rem;
+      }
+      details.raw-json summary {
+        cursor: pointer;
+        font-size: 0.85rem;
+        opacity: 0.85;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Project graph</h1>
+    <p class="hint">
+      Uses the cached API: first <code>/file-graph</code> run analyzes the project once; switching files
+      reuses that analysis.
+    </p>
+
+    <label>Project root (absolute path)</label>
+    <input id="root" type="text" placeholder="/path/to/your/repo" autocomplete="off" />
+
+    <div class="row two">
+      <div>
+        <label>Python file (relative to root)</label>
+        <input id="file" type="text" value="src/repoflow/cli.py" />
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button type="button" id="loadFiles" class="secondary">List files</button>
+      </div>
+    </div>
+
+    <label>Or pick from list</label>
+    <select id="filePick">
+      <option value="">— load list first —</option>
+    </select>
+
+    <button type="button" id="go">Load file graph</button>
+    <button type="button" id="invalidate" class="secondary">Invalidate cache for this root</button>
+
+    <div id="graphWrap">
+      <h2>Graph</h2>
+      <p class="hint" id="graphHint">Load a file to see nodes and call arrows.</p>
+      <div class="graph-tools">
+        <label><input type="checkbox" id="showOutbound" checked /> Show outbound calls (dashed)</label>
+        <label><input type="checkbox" id="includeProject" checked /> Include project targets</label>
+        <label><input type="checkbox" id="includeExternal" /> Include external targets</label>
+        <label><input type="checkbox" id="includeBuiltin" /> Include builtin targets</label>
+        <label><input type="checkbox" id="includeStdlib" /> Include stdlib targets</label>
+      </div>
+      <p class="hint" style="margin-top: 0">
+        By default the bottom row shows <strong>project</strong> callees only. Turn on
+        <strong>external</strong>, <strong>builtin</strong>, or <strong>stdlib</strong> to add those targets.
+      </p>
+      <svg id="graphSvg" width="720" height="480" viewBox="0 0 720 480" role="img" aria-label="Call graph"></svg>
+    </div>
+
+    <details class="raw-json">
+      <summary>Raw JSON (debug)</summary>
+      <pre id="out">{}</pre>
+    </details>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

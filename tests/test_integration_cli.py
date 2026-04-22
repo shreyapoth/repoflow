@@ -119,6 +119,30 @@ class TestCliIntegration(unittest.TestCase):
             data = json.loads(text)
             self.assertEqual(data["schema_version"], "1")
 
+    def test_file_graph_emits_internal_edges(self) -> None:
+        r = _run_repoflow(
+            "--root",
+            str(REPO_ROOT),
+            "--file-graph",
+            "src/repoflow/cli.py",
+        )
+        self.assertEqual(r.returncode, 0, msg=r.stderr)
+        data = json.loads(r.stdout)
+        self.assertEqual(data["schema_version"], "file_graph_v1")
+        quals = {f["qualname"] for f in data["functions"]}
+        self.assertTrue({"repoflow.cli.main", "repoflow.cli._build_document", "repoflow.cli._write_output"}.issubset(quals))
+        internal = {(e["from"], e["to"]) for e in data["internal_edges"]}
+        self.assertIn(("repoflow.cli.main", "repoflow.cli._build_document"), internal)
+        self.assertIn(("repoflow.cli.main", "repoflow.cli._write_output"), internal)
+        self.assertIn("adjacency", data)
+        self.assertIn("repoflow.cli.main", data["adjacency"])
+        self.assertIn("internal", data["adjacency"]["repoflow.cli.main"])
+        main_internal_targets = {
+            edge["to"] for edge in data["adjacency"]["repoflow.cli.main"]["internal"]
+        }
+        self.assertIn("repoflow.cli._build_document", main_internal_targets)
+        self.assertIn("repoflow.cli._write_output", main_internal_targets)
+
 
 if __name__ == "__main__":
     unittest.main()

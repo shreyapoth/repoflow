@@ -1,0 +1,521 @@
+{
+  "adjacency": {
+    "repoflow.cli._build_document": {
+      "inbound": [],
+      "internal": [],
+      "outbound": [
+        {
+          "lineno": 39,
+          "resolution": "project",
+          "to": "repoflow.entry.resolve_entry"
+        },
+        {
+          "lineno": 41,
+          "resolution": "project",
+          "to": "repoflow.json_render.render_analysis_document"
+        },
+        {
+          "lineno": 52,
+          "resolution": "project",
+          "to": "repoflow.json_render.render_analysis_document"
+        },
+        {
+          "lineno": 63,
+          "resolution": "project",
+          "to": "repoflow.analyze.validate_graph_invariants"
+        },
+        {
+          "lineno": 73,
+          "resolution": "external",
+          "to": "external:GraphBuilder.build_call_graph"
+        },
+        {
+          "lineno": 75,
+          "resolution": "project",
+          "to": "repoflow.subgraph.extract_subgraph_bfs"
+        },
+        {
+          "lineno": 77,
+          "resolution": "project",
+          "to": "repoflow.json_render.render_analysis_document"
+        }
+      ]
+    },
+    "repoflow.cli._write_output": {
+      "inbound": [],
+      "internal": [],
+      "outbound": [
+        {
+          "lineno": 94,
+          "resolution": "external",
+          "to": "external:out_path.write_text"
+        }
+      ]
+    },
+    "repoflow.cli.main": {
+      "inbound": [
+        {
+          "from": "repoflow.__main__",
+          "lineno": 8,
+          "resolution": "project"
+        },
+        {
+          "from": "repoflow.cli",
+          "lineno": 202,
+          "resolution": "project"
+        }
+      ],
+      "internal": [
+        {
+          "lineno": 163,
+          "resolution": "project",
+          "to": "repoflow.cli._build_document"
+        },
+        {
+          "lineno": 178,
+          "resolution": "project",
+          "to": "repoflow.cli._write_output"
+        }
+      ],
+      "outbound": [
+        {
+          "lineno": 99,
+          "resolution": "external",
+          "to": "external:argparse.ArgumentParser"
+        },
+        {
+          "lineno": 105,
+          "resolution": "external",
+          "to": "external:parser.add_argument"
+        },
+        {
+          "lineno": 111,
+          "resolution": "external",
+          "to": "external:parser.add_mutually_exclusive_group"
+        },
+        {
+          "lineno": 112,
+          "resolution": "external",
+          "to": "external:mode.add_argument"
+        },
+        {
+          "lineno": 124,
+          "resolution": "external",
+          "to": "external:mode.add_argument"
+        },
+        {
+          "lineno": 134,
+          "resolution": "external",
+          "to": "external:parser.add_argument"
+        },
+        {
+          "lineno": 144,
+          "resolution": "external",
+          "to": "external:parser.add_argument"
+        },
+        {
+          "lineno": 151,
+          "resolution": "external",
+          "to": "external:parser.parse_args"
+        },
+        {
+          "lineno": 154,
+          "resolution": "external",
+          "to": "external:parser.error"
+        },
+        {
+          "lineno": 159,
+          "resolution": "project",
+          "to": "repoflow.service.build_file_call_graph"
+        },
+        {
+          "lineno": 162,
+          "resolution": "project",
+          "to": "repoflow.analyze.run_full_analysis"
+        },
+        {
+          "lineno": 170,
+          "resolution": "builtin",
+          "to": "builtin:print"
+        },
+        {
+          "lineno": 174,
+          "resolution": "project",
+          "to": "repoflow.json_render.dumps_pretty"
+        },
+        {
+          "lineno": 176,
+          "resolution": "stdlib",
+          "to": "stdlib:json.dumps"
+        },
+        {
+          "lineno": 181,
+          "resolution": "external",
+          "to": "external:doc.get"
+        },
+        {
+          "lineno": 182,
+          "resolution": "builtin",
+          "to": "builtin:print"
+        },
+        {
+          "lineno": 188,
+          "resolution": "builtin",
+          "to": "builtin:print"
+        },
+        {
+          "lineno": 193,
+          "resolution": "external",
+          "to": "external:doc.get"
+        },
+        {
+          "lineno": 194,
+          "resolution": "builtin",
+          "to": "builtin:print"
+        },
+        {
+          "lineno": 195,
+          "resolution": "external",
+          "to": "external:doc.get"
+        },
+        {
+          "lineno": 196,
+          "resolution": "builtin",
+          "to": "builtin:print"
+        }
+      ]
+    }
+  },
+  "diagnostics": {
+    "external_calls": [
+      {
+        "context": "repoflow.analyze:17",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.api_server:21",
+        "detail": "unresolved import call `urlparse` (raw=urllib.parse:urlparse)"
+      },
+      {
+        "context": "repoflow.api_server:22",
+        "detail": "unresolved import call `parse_qs` (raw=urllib.parse:parse_qs)"
+      },
+      {
+        "context": "repoflow.api_server:85",
+        "detail": "unresolved import call `Path` (raw=pathlib:Path)"
+      },
+      {
+        "context": "repoflow.api_server:107",
+        "detail": "unresolved import call `ThreadingHTTPServer` (raw=http.server:ThreadingHTTPServer)"
+      },
+      {
+        "context": "repoflow.definitions:13",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.discovery:42",
+        "detail": "unresolved import call `Path` (raw=pathlib:Path)"
+      },
+      {
+        "context": "repoflow.discovery:53",
+        "detail": "unresolved import call `Path` (raw=pathlib:Path)"
+      },
+      {
+        "context": "repoflow.edges_calls:15",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.edges_calls:23",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.entry:12",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.entry:22",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.graph:20",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.imports:11",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.imports:30",
+        "detail": "unresolved import call `Path` (raw=pathlib:Path)"
+      },
+      {
+        "context": "repoflow.parse_batch:10",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.resolver:18",
+        "detail": "unresolved import call `field` (raw=dataclasses:field)"
+      },
+      {
+        "context": "repoflow.resolver:19",
+        "detail": "unresolved import call `field` (raw=dataclasses:field)"
+      },
+      {
+        "context": "repoflow.resolver:13",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.service:18",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.service:39",
+        "detail": "unresolved import call `Path` (raw=pathlib:Path)"
+      },
+      {
+        "context": "repoflow.service:143",
+        "detail": "unresolved import call `Path` (raw=pathlib:Path)"
+      },
+      {
+        "context": "repoflow.service:194",
+        "detail": "unresolved import call `Path` (raw=pathlib:Path)"
+      },
+      {
+        "context": "repoflow.subgraph:12",
+        "detail": "unresolved import call `dataclass` (raw=dataclasses:dataclass)"
+      },
+      {
+        "context": "repoflow.subgraph:36",
+        "detail": "unresolved import call `deque` (raw=collections:deque)"
+      }
+    ],
+    "syntax_errors": []
+  },
+  "file": "repoflow/cli.py",
+  "functions": [
+    {
+      "end_lineno": 86,
+      "lineno": 25,
+      "node_id": "node:efef7299190c989e",
+      "qualname": "repoflow.cli._build_document"
+    },
+    {
+      "end_lineno": 94,
+      "lineno": 89,
+      "node_id": "node:34b2a0b8620a855d",
+      "qualname": "repoflow.cli._write_output"
+    },
+    {
+      "end_lineno": 198,
+      "lineno": 97,
+      "node_id": "node:a726fae0b7ca6eff",
+      "qualname": "repoflow.cli.main"
+    }
+  ],
+  "inbound_edges": [
+    {
+      "from": "repoflow.__main__",
+      "lineno": 8,
+      "resolution": "project",
+      "to": "repoflow.cli.main"
+    },
+    {
+      "from": "repoflow.cli",
+      "lineno": 202,
+      "resolution": "project",
+      "to": "repoflow.cli.main"
+    }
+  ],
+  "internal_edges": [
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 163,
+      "resolution": "project",
+      "to": "repoflow.cli._build_document"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 178,
+      "resolution": "project",
+      "to": "repoflow.cli._write_output"
+    }
+  ],
+  "outbound_edges": [
+    {
+      "from": "repoflow.cli._build_document",
+      "lineno": 39,
+      "resolution": "project",
+      "to": "repoflow.entry.resolve_entry"
+    },
+    {
+      "from": "repoflow.cli._build_document",
+      "lineno": 41,
+      "resolution": "project",
+      "to": "repoflow.json_render.render_analysis_document"
+    },
+    {
+      "from": "repoflow.cli._build_document",
+      "lineno": 52,
+      "resolution": "project",
+      "to": "repoflow.json_render.render_analysis_document"
+    },
+    {
+      "from": "repoflow.cli._build_document",
+      "lineno": 63,
+      "resolution": "project",
+      "to": "repoflow.analyze.validate_graph_invariants"
+    },
+    {
+      "from": "repoflow.cli._build_document",
+      "lineno": 73,
+      "resolution": "external",
+      "to": "external:GraphBuilder.build_call_graph"
+    },
+    {
+      "from": "repoflow.cli._build_document",
+      "lineno": 75,
+      "resolution": "project",
+      "to": "repoflow.subgraph.extract_subgraph_bfs"
+    },
+    {
+      "from": "repoflow.cli._build_document",
+      "lineno": 77,
+      "resolution": "project",
+      "to": "repoflow.json_render.render_analysis_document"
+    },
+    {
+      "from": "repoflow.cli._write_output",
+      "lineno": 94,
+      "resolution": "external",
+      "to": "external:out_path.write_text"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 99,
+      "resolution": "external",
+      "to": "external:argparse.ArgumentParser"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 105,
+      "resolution": "external",
+      "to": "external:parser.add_argument"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 111,
+      "resolution": "external",
+      "to": "external:parser.add_mutually_exclusive_group"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 112,
+      "resolution": "external",
+      "to": "external:mode.add_argument"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 124,
+      "resolution": "external",
+      "to": "external:mode.add_argument"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 134,
+      "resolution": "external",
+      "to": "external:parser.add_argument"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 144,
+      "resolution": "external",
+      "to": "external:parser.add_argument"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 151,
+      "resolution": "external",
+      "to": "external:parser.parse_args"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 154,
+      "resolution": "external",
+      "to": "external:parser.error"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 159,
+      "resolution": "project",
+      "to": "repoflow.service.build_file_call_graph"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 162,
+      "resolution": "project",
+      "to": "repoflow.analyze.run_full_analysis"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 170,
+      "resolution": "builtin",
+      "to": "builtin:print"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 174,
+      "resolution": "project",
+      "to": "repoflow.json_render.dumps_pretty"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 176,
+      "resolution": "stdlib",
+      "to": "stdlib:json.dumps"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 181,
+      "resolution": "external",
+      "to": "external:doc.get"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 182,
+      "resolution": "builtin",
+      "to": "builtin:print"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 188,
+      "resolution": "builtin",
+      "to": "builtin:print"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 193,
+      "resolution": "external",
+      "to": "external:doc.get"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 194,
+      "resolution": "builtin",
+      "to": "builtin:print"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 195,
+      "resolution": "external",
+      "to": "external:doc.get"
+    },
+    {
+      "from": "repoflow.cli.main",
+      "lineno": 196,
+      "resolution": "builtin",
+      "to": "builtin:print"
+    }
+  ],
+  "project_root": "/Users/shreyapothineni/coding/repoflow/src",
+  "schema_version": "file_graph_v1"
+}
