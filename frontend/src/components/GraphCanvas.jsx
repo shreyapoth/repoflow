@@ -24,17 +24,11 @@ const MINIMAP_COLORS = {
   entrypoint: "#ff9a64",
   helper: "#4ed28d",
   function: "#6ab7ff",
+  internal: "#6ab7ff",
+  builtin: "#34d399",
+  stdlib: "#818cf8",
   cluster: "#16e0c4",
 };
-
-const LEGEND_ITEMS = [
-  { key: "root", label: "Root", color: MINIMAP_COLORS.root },
-  { key: "entrypoint", label: "Entry", color: MINIMAP_COLORS.entrypoint },
-  { key: "function", label: "Function", color: MINIMAP_COLORS.function },
-  { key: "helper", label: "Helper", color: MINIMAP_COLORS.helper },
-  { key: "class", label: "Class", color: MINIMAP_COLORS.class },
-  { key: "cluster", label: "Cluster", color: MINIMAP_COLORS.cluster },
-];
 
 function EmptyState({ isLoading }) {
   return (
@@ -49,28 +43,6 @@ function EmptyState({ isLoading }) {
         </p>
       </div>
     </div>
-  );
-}
-
-function GraphLegend({ hasSelection }) {
-  return (
-    <aside className="graph-legend" aria-hidden="true">
-      <p className="graph-legend-title">Graph legend</p>
-      <div className="graph-legend-grid">
-        {LEGEND_ITEMS.map((item) => (
-          <div key={item.key} className="graph-legend-item">
-            <span className="graph-legend-mark" style={{ "--legend-color": item.color }} />
-            <span>{item.label}</span>
-          </div>
-        ))}
-      </div>
-      <div className="graph-legend-status">
-        <span className="graph-legend-status-label">Path highlight</span>
-        <span className={`graph-legend-status-pill ${hasSelection ? "graph-legend-status-pill-active" : ""}`}>
-          {hasSelection ? "On" : "Select a node"}
-        </span>
-      </div>
-    </aside>
   );
 }
 
@@ -358,7 +330,6 @@ export function GraphCanvas({ nodes, edges, selectedNodeId, onNodeSelect, onNode
             />
           ) : null}
         </div>
-        <GraphLegend hasSelection={Boolean(selectedNodeId)} />
         <Background gap={28} size={1.1} color="rgba(174, 194, 219, 0.18)" />
       </ReactFlow>
     </div>

@@ -1294,8 +1294,20 @@ pre {
   border-color: rgba(168, 85, 247, 0.24);
 }
 
+.analysis-node-card[data-role="internal"] {
+  border-color: rgba(96, 165, 246, 0.28);
+}
+
 .analysis-node-card[data-role="entrypoint"] {
   border-color: rgba(251, 146, 60, 0.24);
+}
+
+.analysis-node-card[data-role="builtin"] {
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+.analysis-node-card[data-role="stdlib"] {
+  border-color: rgba(99, 102, 241, 0.3);
 }
 
 .analysis-node-card[data-role="helper"] {
@@ -1365,6 +1377,21 @@ pre {
 .analysis-node-role-function {
   color: #dbeafe;
   background: rgba(59, 130, 246, 0.12);
+}
+
+.analysis-node-role-internal {
+  color: #dbeafe;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.analysis-node-role-builtin {
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.analysis-node-role-stdlib {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.2);
 }
 
 .analysis-node-role-helper {
@@ -1771,6 +1798,25 @@ pre {
   --node-accent: #b693ff;
   --node-border: rgba(182, 147, 255, 0.34);
   --node-glow: rgba(182, 147, 255, 0.18);
+}
+
+.analysis-node-card[data-role="function"],
+.analysis-node-card[data-role="internal"] {
+  --node-accent: #6ab7ff;
+  --node-border: rgba(106, 183, 255, 0.36);
+  --node-glow: rgba(106, 183, 255, 0.2);
+}
+
+.analysis-node-card[data-role="builtin"] {
+  --node-accent: #34d399;
+  --node-border: rgba(52, 211, 153, 0.38);
+  --node-glow: rgba(52, 211, 153, 0.2);
+}
+
+.analysis-node-card[data-role="stdlib"] {
+  --node-accent: #818cf8;
+  --node-border: rgba(129, 140, 248, 0.36);
+  --node-glow: rgba(129, 140, 248, 0.18);
 }
 
 .analysis-node-card[data-role="helper"] {

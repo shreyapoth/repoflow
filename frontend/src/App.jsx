@@ -44,7 +44,6 @@ export default function App() {
   }, [fileGraphDoc, showOutbound, includeStdlib, includeExternal, includeBuiltin, includeProject]);
 
   const graph = { nodes: graphBundle.nodes, edges: graphBundle.edges };
-  const graphHint = graphBundle.hint || "";
 
   const selectedNode = useMemo(
     () => graph.nodes.find((node) => node.id === selectedNodeId) ?? null,
@@ -368,9 +367,9 @@ export default function App() {
         </div>
       </div>
 
-      {graphHint || statusMessage ? (
-        <div className="app-graph-hint" title={graphHint || statusMessage}>
-          {statusMessage || graphHint}
+      {statusMessage ? (
+        <div className="app-graph-hint" title={statusMessage}>
+          {statusMessage}
         </div>
       ) : null}
 

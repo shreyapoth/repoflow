@@ -1,18 +1,3 @@
-"""
-HTTP API for project-root–scoped analysis with **cached** full analysis.
-
-- Does not modify ``repoflow`` package files.
-- Run from repo root: ``PYTHONPATH=src python -m project_api.server``
-- Serves JSON only; use the Vite app under ``frontend/`` for the browser UI.
-
-Endpoints (GET, JSON):
-  ``/`` — service metadata and endpoint list
-  ``/health`` — ``{ok: true}``
-  ``/files?root=/abs/path`` — list ``*.py`` paths relative to root
-  ``/file-graph?root=/abs/path&file=repoflow/cli.py`` — ``file_graph_v1`` (uses cache)
-  ``/invalidate?root=/abs/path`` — drop cached analysis for that root (optional)
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -48,7 +33,7 @@ def _require_file(query: dict[str, list[str]]) -> str:
 
 
 class _Handler(BaseHTTPRequestHandler):
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:  
         parsed = urlparse(self.path)
         query = parse_qs(parsed.query)
 

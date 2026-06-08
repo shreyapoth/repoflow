@@ -39,6 +39,11 @@ def file_call_graph_from_analysis(
     def _to_label(to_ref: str) -> str:
         return node_id_to_qual.get(to_ref, to_ref)
 
+    def _def_kind_for_target(to_ref: str) -> str | None:
+        """AST kind for project targets; None for stdlib/builtin/external synthetic refs."""
+        n = analysis.nodes.get(to_ref)
+        return n.kind if n else None
+
     internal_edges: list[dict[str, Any]] = []
     inbound_edges: list[dict[str, Any]] = []
     outbound_edges: list[dict[str, Any]] = []
@@ -50,12 +55,16 @@ def file_call_graph_from_analysis(
         from_in = e.from_node_id in file_node_ids
         to_in = e.to in file_node_ids
 
-        row = {
+        row: dict[str, Any] = {
             "from": _from_label(e.from_node_id),
             "to": _to_label(e.to),
             "resolution": e.resolution,
             "lineno": e.lineno,
         }
+        if from_in and not to_in:
+            k = _def_kind_for_target(e.to)
+            if k:
+                row["to_kind"] = k
 
         if from_in and to_in:
             internal_edges.append(row)
@@ -77,7 +86,7 @@ def file_call_graph_from_analysis(
         "schema_version": "file_graph_v1",
         "project_root": str(root),
         "file": str(Path(relative_file)),
-        "functions": [
+        "functions": [ 
             {
                 "node_id": n.node_id,
                 "qualname": n.qualname,

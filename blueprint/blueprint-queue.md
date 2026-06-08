@@ -13,12 +13,13 @@ Each goal file lives under **`blueprint/<goal-id>/`** (see `blueprint-repository
 
 ## Current goal
 
-**python-flow-navigation-001** — visual Python call/flow exploration for faster mental models
+**none** — all queued goals are marked complete
 
 ## Queue
 
 | Goal ID | Status | Notes |
 |---------|--------|-------|
-| python-flow-navigation-001 | `[active]` | Pick entry function → graph/tree → inspect nodes (no AI summaries) |
-| python-flow-ui-001 | `[queued]` | Local browser UI for interactive graph navigation and code inspection |
+| python-flow-navigation-001 | `[done]` | Pick entry function → graph/tree → inspect nodes (no AI summaries) |
+| python-flow-ui-001 | `[done]` | Local browser UI for interactive graph navigation and code inspection |
+| repoflow-api-layer-001 | `[done]` | Core API layer to expose RepoFlow analysis, navigation, and related project data |
 

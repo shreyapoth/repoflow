@@ -1,4 +1,4 @@
-[queued]
+[completed]
 
 # Goal
 

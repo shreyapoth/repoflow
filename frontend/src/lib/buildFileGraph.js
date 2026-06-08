@@ -117,9 +117,106 @@ function slugify(value) {
 
 const ROLE_META = {
   function: { label: "function", glyph: "●", width: 268, height: 124 },
+  /** In-file callable nodes (this file’s function/lambda graph slice). */
+  internal: { label: "internal", glyph: "●", width: 268, height: 124 },
   root: { label: "root", glyph: "◉", width: 276, height: 128 },
   external: { label: "external", glyph: "↗", width: 252, height: 116 },
 };
+
+/** When `to_kind` is present on outbound edges, label outbound card like in-project defs. */
+function extMetaForDefKind(k) {
+  switch (k) {
+    case "class":
+      return { label: "class", glyph: "◆", width: 252, height: 116 };
+    case "function":
+      return { label: "function", glyph: "●", width: 252, height: 116 };
+    case "lambda":
+      return { label: "lambda", glyph: "λ", width: 252, height: 116 };
+    case "module":
+      return { label: "module", glyph: "▣", width: 252, height: 116 };
+    default:
+      return ROLE_META.external;
+  }
+}
+
+function extNodeRoleForDefKind(k) {
+  if (!k) {
+    return "helper";
+  }
+  switch (k) {
+    case "class":
+      return "class";
+    case "function":
+    case "lambda":
+      return "function";
+    case "module":
+      return "entrypoint";
+    default:
+      return "helper";
+  }
+}
+
+/**
+ * @param {string} targetKey - mergeKey(`to` label) for this outbound card
+ * @param {string} [resolution] - from outbound edge, when available
+ * @returns {"builtin" | "stdlib" | "synthetic-external" | "project" | "unknown"}
+ */
+function classifySyntheticTarget(targetKey, resolution) {
+  const s = String(targetKey);
+  if (s.startsWith("builtin:")) {
+    return "builtin";
+  }
+  if (s.startsWith("stdlib:")) {
+    return "stdlib";
+  }
+  if (s.startsWith("external:")) {
+    return "synthetic-external";
+  }
+  const res = String(resolution || "");
+  if (res === "builtin") {
+    return "builtin";
+  }
+  if (res === "stdlib") {
+    return "stdlib";
+  }
+  if (res === "external") {
+    return "synthetic-external";
+  }
+  if (res === "project") {
+    return "project";
+  }
+  return "unknown";
+}
+
+function extMetaForSyntheticClass(classification) {
+  switch (classification) {
+    case "builtin":
+      return { label: "builtin", glyph: "●", width: 252, height: 116 };
+    case "stdlib":
+      return { label: "stdlib", glyph: "●", width: 252, height: 116 };
+    case "project":
+      return { label: "project", glyph: "●", width: 252, height: 116 };
+    case "synthetic-external":
+    case "unknown":
+    default:
+      return ROLE_META.external;
+  }
+}
+
+function extNodeRoleForSyntheticClass(classification) {
+  switch (classification) {
+    case "builtin":
+      return "builtin";
+    case "stdlib":
+      return "stdlib";
+    case "project":
+      return "function";
+    case "synthetic-external":
+    case "unknown":
+    default:
+      return "helper";
+  }
+}
 
 /**
  * @param {object} doc - file_graph_v1
@@ -198,6 +295,28 @@ export function buildFileGraph(doc, options = {}) {
     if (extSeen.has(key)) continue;
     extSeen.add(key);
     extMergedList.push(key);
+  }
+
+  const extKindByKey = new Map();
+  for (const e of outbound) {
+    if (e == null || typeof e.to_kind !== "string" || !e.to_kind.trim()) {
+      continue;
+    }
+    const key = mergeKey(e.to);
+    if (!extKindByKey.has(key)) {
+      extKindByKey.set(key, e.to_kind);
+    }
+  }
+
+  const extResolutionByKey = new Map();
+  for (const e of outbound) {
+    if (e == null) {
+      continue;
+    }
+    const key = mergeKey(e.to);
+    if (!extResolutionByKey.has(key)) {
+      extResolutionByKey.set(key, e.resolution || "");
+    }
   }
 
   const hasInboundInternal = new Set();
@@ -294,8 +413,11 @@ export function buildFileGraph(doc, options = {}) {
     const label = groupSize > 1 ? `${fn} (+${groupSize - 1})` : fn;
     const summary = fileLineForNode(q, "inFile", focusedFile);
     const isRootTier = twoTierLayout ? rootNodes.includes(q) : false;
-    const role = twoTierLayout && isRootTier && hasInboundInternal.size ? "root" : "function";
-    const meta = ROLE_META[role] ?? ROLE_META.function;
+    const role =
+      twoTierLayout && isRootTier && hasInboundInternal.size
+        ? "root"
+        : "internal";
+    const meta = role === "root" ? ROLE_META.root : ROLE_META.internal;
     const w = meta.width;
     const h = meta.height;
     const internalCallees = internalMerged.filter((e) => e.from === q).map((e) => functionNameFromQual(e.to));
@@ -353,7 +475,28 @@ export function buildFileGraph(doc, options = {}) {
     const p = extPos.get(t);
     const box = extBoxes.get(t);
     if (!p || !box) continue;
-    const meta = ROLE_META.external;
+    const defKind = extKindByKey.get(t) ?? null;
+    const resolution = extResolutionByKey.get(t) ?? "";
+    let meta;
+    let nodeRole;
+    let kindField;
+    let rawExtra = { externalTarget: t, defKind: defKind ?? null, resolution };
+    if (defKind) {
+      meta = extMetaForDefKind(defKind);
+      nodeRole = extNodeRoleForDefKind(defKind);
+      kindField = defKind;
+    } else {
+      const syn = classifySyntheticTarget(t, resolution);
+      meta = extMetaForSyntheticClass(syn);
+      nodeRole = extNodeRoleForSyntheticClass(syn);
+      kindField =
+        syn === "builtin" || syn === "stdlib"
+          ? syn
+          : syn === "project"
+            ? "project"
+            : "external";
+      rawExtra = { ...rawExtra, syntheticClass: syn };
+    }
     const w = meta.width;
     const h = meta.height;
     const label = functionNameFromQual(t);
@@ -368,8 +511,8 @@ export function buildFileGraph(doc, options = {}) {
       data: {
         label,
         summary,
-        kind: "function",
-        role: "helper",
+        kind: kindField,
+        role: nodeRole,
         roleLabel: meta.label,
         roleGlyph: meta.glyph,
         depth: 2,
@@ -378,7 +521,7 @@ export function buildFileGraph(doc, options = {}) {
         qualname: t,
         canToggleExpand: false,
         expanded: false,
-        raw: { externalTarget: t },
+        raw: rawExtra,
       },
       style: { width: w, height: h },
     });

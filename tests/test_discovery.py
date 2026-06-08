@@ -41,6 +41,19 @@ class TestIterPythonFiles(unittest.TestCase):
             found = list(iter_python_files(root))
             self.assertEqual(found, [root_resolved / "keep.py"])
 
+    def test_skips_egg_info_dirs(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            root_resolved = root.resolve()
+            (root / "app.py").write_text("", encoding="utf-8")
+            egg = root / "mypkg-0.1.egg-info"
+            egg.mkdir()
+            (egg / "PKG-INFO").write_text("", encoding="utf-8")
+            (egg / "stowaway.py").write_text("x = 1\n", encoding="utf-8")
+
+            found = list(iter_python_files(root))
+            self.assertEqual(found, [root_resolved / "app.py"])
+
     def test_non_directory_raises(self) -> None:
         with TemporaryDirectory() as tmp:
             f = Path(tmp) / "file.py"

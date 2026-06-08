@@ -2,7 +2,7 @@
 
 _Decisions made during the workflow will be appended here._
 
-## 2026-04-20
+## 2026-04-16
 
 - **Phase 0 approved** — Goal statement in `goal.md` accepted for `python-flow-ui-001`; workflow proceeds to Phase 1 (guidelines).
 
